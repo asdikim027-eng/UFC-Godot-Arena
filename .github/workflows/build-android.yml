@@ -1,0 +1,31 @@
+name: Build UFC Godot APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract Godot project
+        run: |
+          mkdir -p extracted
+          unzip -q UFC_AI_Arena_Godot_Winner_Stats.zip -d extracted
+          mkdir -p extracted/UFC_AI_Arena_Godot/build
+
+      - name: Build Android APK
+        run: |
+          godot --headless --path extracted/UFC_AI_Arena_Godot --editor --quit
+          godot --headless --path extracted/UFC_AI_Arena_Godot --export-debug "Android" extracted/UFC_AI_Arena_Godot/build/UFC-AI-Arena.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UFC-AI-Arena-APK
+          path: extracted/UFC_AI_Arena_Godot/build/UFC-AI-Arena.apk
