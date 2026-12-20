@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.3
 
@@ -17,10 +17,17 @@ jobs:
         run: |
           mkdir -p extracted
           unzip -q UFC_AI_Arena_Godot_Winner_Stats.zip -d extracted
-          mkdir -p extracted/UFC_AI_Arena_Godot/build
+
+      - name: Setup Godot Android export
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          mkdir -p ~/.config
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
 
       - name: Build Android APK
         run: |
+          mkdir -p extracted/UFC_AI_Arena_Godot/build
           godot --headless --path extracted/UFC_AI_Arena_Godot --editor --quit
           godot --headless --path extracted/UFC_AI_Arena_Godot --export-debug "Android" extracted/UFC_AI_Arena_Godot/build/UFC-AI-Arena.apk
 
